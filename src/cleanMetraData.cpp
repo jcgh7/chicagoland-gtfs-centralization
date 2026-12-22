@@ -6,7 +6,7 @@
 
 namespace fs = std::filesystem;
 
-bool cleanHeader(const fs::path& filePath, bool& changed)
+bool cleanFile(const fs::path& filePath, bool& changed)
 {
     std::ifstream input(filePath, std::ios::binary);
     if (!input) {
@@ -21,19 +21,22 @@ bool cleanHeader(const fs::path& filePath, bool& changed)
         return false;
     }
 
-    const std::size_t headerEnd = contents.find('\n');
-    const std::size_t headerLength =
-        headerEnd == std::string::npos ? contents.size() : headerEnd;
-    std::string cleanedHeader;
-    cleanedHeader.reserve(headerLength);
+    std::string cleanedContents;
+    cleanedContents.reserve(contents.size());
 
-    for (std::size_t i = 0; i < headerLength; ++i) {
-        cleanedHeader.push_back(contents[i]);
+    for (std::size_t i = 0; i < contents.size(); ++i) {
         if (contents[i] == ',') {
-            while (i + 1 < headerLength && contents[i + 1] == ' ') {
+            while (!cleanedContents.empty() && cleanedContents.back() == ' ') {
+                cleanedContents.pop_back();
+                changed = true;
+            }
+            cleanedContents.push_back(',');
+            while (i + 1 < contents.size() && contents[i + 1] == ' ') {
                 ++i;
                 changed = true;
             }
+        } else {
+            cleanedContents.push_back(contents[i]);
         }
     }
 
@@ -41,13 +44,13 @@ bool cleanHeader(const fs::path& filePath, bool& changed)
         return true;
     }
 
-    contents.replace(0, headerLength, cleanedHeader);
     std::ofstream output(filePath, std::ios::binary | std::ios::trunc);
     if (!output) {
         std::cerr << "Could not open " << filePath << " for writing.\n";
         return false;
     }
-    output.write(contents.data(), static_cast<std::streamsize>(contents.size()));
+    output.write(cleanedContents.data(),
+                 static_cast<std::streamsize>(cleanedContents.size()));
     if (!output) {
         std::cerr << "Could not write " << filePath << ".\n";
         return false;
@@ -84,7 +87,7 @@ int main()
         }
 
         bool changed = false;
-        if (!cleanHeader(entry.path(), changed)) {
+        if (!cleanFile(entry.path(), changed)) {
             return 1;
         }
         if (changed) {
@@ -92,6 +95,6 @@ int main()
         }
     }
 
-    std::cout << "Updated headers in " << updatedFiles << " file(s).\n";
+    std::cout << "Updated " << updatedFiles << " file(s).\n";
     return 0;
 }

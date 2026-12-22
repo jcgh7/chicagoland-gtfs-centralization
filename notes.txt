@@ -1,0 +1,30 @@
+calendar_dates.txt
+All match: service_id,date,exception_type
+exception_type 1 = added, 2 = removed
+
+calendar.txt
+All match: service_id,monday,tuesday,wednesday,thursday,friday,saturday,sunday,start_date,end_date
+
+CTA has useless frequencies.txt file, remove
+Metra has fare info files, consider keeping?
+Pace has useless feed_info.txt and license_terms.txt files, remove
+
+routes.txt
+Mostly match: 
+Metra and Pace have useless route_desc columns, remove
+Metra has agency_id in a different place and actually uses it 
+
+shapes.txt
+Mostly match:
+Metra missing shape_dist_traveled, Pace has it but doesn't use it
+
+stop_times.txt
+All have trip_id,arrival_time,departure_time,stop_id,stop_sequence
+
+
+
+stop_headsign,pickup_type,shape_dist_traveled - cta 
+pickup_type,drop_off_type,center_boarding,south_boarding,bikes_allowed,notice - metra
+pickup_type,drop_off_type,shape_dist_traveled,timepoint,geo_node_id - pace
+
+pace doesn't use shape_dist_traveled

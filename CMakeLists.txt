@@ -30,9 +30,12 @@ FetchContent_MakeAvailable(csv)
 
 add_executable(loadStopsAndTransfers src/loadStopsAndTransfers.cpp)
 add_executable(cleanMetraData src/cleanMetraData.cpp)
+add_executable(addEverythingElse src/addEverythingElse.cpp)
 
 target_link_libraries(loadStopsAndTransfers PRIVATE SQLiteCpp csv)
 target_include_directories(loadStopsAndTransfers PRIVATE src include csv)
+target_link_libraries(addEverythingElse PRIVATE SQLiteCpp csv)
+target_include_directories(addEverythingElse PRIVATE src include csv)
 # target_sources(loadStopsAndTransfers PRIVATE
 #     src/renderer.cpp
 #     src/database.cpp
