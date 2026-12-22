@@ -10,21 +10,44 @@ Metra has fare info files, consider keeping?
 Pace has useless feed_info.txt and license_terms.txt files, remove
 
 routes.txt
-Mostly match: 
+Mostly match: agency_id,route_id,route_short_name,route_long_name,route_type,route_url,route_color,route_text_color
 Metra and Pace have useless route_desc columns, remove
 Metra has agency_id in a different place and actually uses it 
 
 shapes.txt
-Mostly match:
+Mostly match: shape_id,shape_pt_lat,shape_pt_lon,shape_pt_sequence,shape_dist_traveled
 Metra missing shape_dist_traveled, Pace has it but doesn't use it
 
 stop_times.txt
 All have trip_id,arrival_time,departure_time,stop_id,stop_sequence
+Pace uses pickup type 0 or 1 (0 is normal, 1 is drop off only) and drop off type 0 or 1 (0 is normal, 1 is pick up only)
+Metra uses pickup type 0 1 or 3 (0 is normal, 1 is flag stop discharge only (SWS only), 3 is a normal flag stop) and dropoff type 0 or 3 (0 is normal, 3 is flag stop)
+CTA uses pickup type 0 or 1 (0 is normal and 1 is a drop off only, usually if not always a train station)
+CTA has shape_dist_traveled here for some reason, Pace has it but doesn't use it and Metra doesn't have it at all
+CTA has stop_headsign here, Metra has it in trips.txt and Pace only provides route name and direction (cardinal direction) in trips.txt
+Metra has center_boarding, south_boarding, bikes_allowed, Pace and CTA do not
+Pace has geo_node_id which corresponds to geo_node_id in stops.txt, Metra and CTA do not
+Pace provides timepoint, where 0 means the time is interpolated and 1 means the time is scheduled, Metra and CTA do not
+Metra includes notice, which is supposed to be removed before publishing, CTA and Pace do not
 
+stops.txt
+All have stop_id,stop_name,stop_lat,stop_lon
+CTA uses stop_desc, Metra and Pace have it but do not
+CTA and Pace have stop_code, Metra does not, Pace has stop_code set to the same value as geo_node_id, CTA has it set to the same value as stop_id except for "L" stops, where it is set to nothing
+Metra and Pace have zone_id, CTA does not, Metra uses zone_id for its zones, Pace leaves it blank
+CTA and Metra have wheelchair_boarding, Pace does not, Pace is fully accessible so everywhere is wheelchair boardable, CTA has a number of "L" station set to 2 because they are not accessible, as does Metra
+Pace has geo_node_id which corresponds to geo_node_id in stop_times.txt, Metra and CTA do not
+Metra has stop_url, CTA and Pace do not
+CTA provides location_type (0 is bus stop, 1 is "L" station, 2 is "L" station auxiliary entrance)
+CTA provides parent_station for "L" stations
 
+CTA provides transfers.txt but it is incomplete, will do transfers based on proximity, Metra and Pace do not provide
 
-stop_headsign,pickup_type,shape_dist_traveled - cta 
-pickup_type,drop_off_type,center_boarding,south_boarding,bikes_allowed,notice - metra
-pickup_type,drop_off_type,shape_dist_traveled,timepoint,geo_node_id - pace
-
-pace doesn't use shape_dist_traveled
+trips.txt
+All have route_id,service_id,trip_id,direction_id,shape_id
+CTA and Pace use block_id, Metra has it but leaves it blank, refers to vehicle being used for set of trips
+CTA has direction and Pace has direction_text, which both provide cardinal direction of the trip, Metra does not
+CTA and Pace both have wheelchair_accessible, and it is always 1 for both, Metra does not
+Metra has trip_headsign, CTA provides it in stop_times.txt and Pace doesn't ever provide it
+CTA has schd_trip_id which corresponds to the latter half of the trip_id number, Metra and Pace do not
+Pace has bikes_allowed, CTA and Metra do not
