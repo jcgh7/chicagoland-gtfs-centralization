@@ -1,4 +1,5 @@
 #include "CGTFSCSU.h"
+#include "CTAStopURLs.h"
 
 int main(){
     printf("Welcome to the Chicagoland GTFS Centralization and Standardization Utility (CGTFSCSU)!\n");
@@ -77,8 +78,10 @@ int main(){
             // fixCTADirection(db);
             // printf("Fixing Metra wheelchair boarding information...\n");
             // fixMetraWheelchairBoarding(db);
-            printf("Fixing missing route short names...\n");
-            fixMissingRouteShortNames(db);
+            // printf("Fixing missing route short names...\n");
+            // fixMissingRouteShortNames(db);
+            printf("Adding CTA stop URLs...\n");
+            addCTAStopURLs(db);
             printf("Done!\n");
         }
         catch(SQLite::Exception& e){
@@ -332,4 +335,32 @@ void fixMetraWheelchairBoarding(SQLite::Database &db){
 void fixMissingRouteShortNames(SQLite::Database &db){
     SQLite::Statement query(db, "UPDATE routes SET route_short_name = route_id WHERE route_short_name IS NULL OR route_short_name = ''");
     query.exec();
+}
+
+void addCTAStopURLs(SQLite::Database &db){
+    SQLite::Statement query(db, "UPDATE stops SET stop_url = ? WHERE stop_id = ?");
+    SQLite::Transaction transaction(db);
+    SQLite::Statement getStops(db, "SELECT * FROM stops WHERE NOT location_type = 0");
+    SQLite::Statement getParentStationName(db, "SELECT stop_name FROM stops WHERE stop_id = ?");
+    while(getStops.executeStep()){
+        std::string stop_id = getStops.getColumn("stop_id").getString();
+        std::string parent_station = getStops.getColumn("parent_station").getString();
+        if(parent_station.empty()){
+            parent_station = stop_id;
+        }
+        getParentStationName.bind(1, parent_station);
+        if(getParentStationName.executeStep()){
+            std::string parent_station_name = getParentStationName.getColumn("stop_name").getString();
+            if(CTAStopURLs.find(parent_station_name) == CTAStopURLs.end()){
+                break; 
+            }
+            std::string stop_url = CTAStopURLs.at(parent_station_name);
+            query.bind(1, stop_url);
+            query.bind(2, stop_id);
+            query.exec();
+            query.reset();
+        }
+        getParentStationName.reset();
+    }
+    transaction.commit();
 }

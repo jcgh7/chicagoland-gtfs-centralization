@@ -9,7 +9,7 @@ service_id,monday,tuesday,wednesday,thursday,friday,saturday,sunday,start_date,e
 Table routes
 agency_id,route_id,route_short_name,route_long_name,route_type,route_url,route_color,route_text_color
 - remove route_desc from Metra and Pace
-D fill in route_short_name to be the same as route_id if empty
+- fill in route_short_name to be the same as route_id if empty
 
 Table shapes
 shape_id,shape_pt_lat,shape_pt_lon,shape_pt_sequence,shape_dist_traveled
@@ -32,7 +32,7 @@ stop_id,stop_name,stop_lat,stop_lon,stop_desc,zone_id,wheelchair_boarding,stop_u
 - Use zone_id for Metra, leave blank for CTA and Pace
 - Set wheelchair_boarding to 1 for every Pace stop, grab the actual values from CTA and Metra
 - Remove geo_node_id from Pace
-D Grab stop_url data from Metra, consider including CTA "L" stop URLs, leave blank for Pace
+- Grab stop_url data from Metra, consider including CTA "L" stop URLs, leave blank for Pace
 - Grab location_type data from CTA, set all Metra location_type values to 1 (train station), set all Pace values to 0 (bus stop)
 - Include parent_station for CTA "L" stations, leave blank for rest
 - make wheelchair_boarding a 2 where it is a 0 in Metra stops to properly conform with the standard

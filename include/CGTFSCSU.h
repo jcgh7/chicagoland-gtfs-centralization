@@ -35,5 +35,6 @@ void moveInformationToStopTimes(SQLite::Database &db, const std::string &csvFile
 void fixCTADirection(SQLite::Database &db);
 void fixMetraWheelchairBoarding(SQLite::Database &db);
 void fixMissingRouteShortNames(SQLite::Database &db);
+void addCTAStopURLs(SQLite::Database &db);
 
 #endif
