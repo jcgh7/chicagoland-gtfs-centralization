@@ -58,7 +58,7 @@
       columns and values into a shared database layout. It fills selected gaps, centralizes similar fields, omits fields
       that are not part of the shared layout, and derives nearby-stop transfers. It maintains
       GTFS specification compliance for table names and fields for the majority of table and
-      field names; exceptions include <code>center_boarding</code> and <code>south_boarding</code> (Metra-specific), and <code>crow_fly_distance_meters</code> (derived).
+      field names; exceptions include <code>direction</code> instead of <code>direction_id</code>, <code>center_boarding</code> and <code>south_boarding</code> (Metra-specific), and <code>crow_fly_distance_meters</code> (derived).
     </p>
     <nav aria-label="Contents">
       <strong>On this page</strong>
@@ -157,6 +157,7 @@
         <li>Copy <code>direction_id</code> from Metra into <code>direction</code> (converting <code>1</code> to <code>Inbound</code> and <code>0</code> to <code>Outbound</code>), remove <code>direction_id</code></li>
         <li>Add direction for CTA Orange, Purple, Pink, Brown lines -- set <code>direction</code> to <code>LoopLine</code> (since one <code>trip_id</code> has two directions)</li>
         <li>Add direction for CTA Yellow line -- set <code>direction</code> to <code>North</code> for service towards Skokie and <code>South</code> for service towards Howard</li>
+        <li>Note: This means that the <code>direction</code> field will contain either <code>North</code>, <code>South</code>, <code>East</code>, <code>West</code>, <code>Inbound</code>, <code>Outbound</code>, or <code>LoopLine</code></li>
         <li>Remove <code>wheelchair_accessible</code> (all vehicles are accessible, see <code>wheelchair_boarding</code> in <code>stops</code> for stop accessibility)</li>
         <li>Move Metra's <code>trip_headsign</code> to <code>stop_headsign</code> in <code>stop_times</code>, remove <code>trip_headsign</code> from <code>trips</code></li>
         <li>Remove CTA-only <code>schd_trip_id</code> field (did not provide any additional information)</li>
