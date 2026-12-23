@@ -24,7 +24,12 @@ namespace fs = std::filesystem;
 
 #include <algorithm>
 #include <string>
+#include <fstream>
+#include <iterator>
 
 void importCSVToDbSetHeaders(SQLite::Database &db, const std::string &csvFilePath, const std::string &tableName, const std::vector<std::string> &headers);
+void findTransfers(SQLite::Database &db, double transfer_distance_meters);
+bool cleanMetraFiles(const fs::path& directoryPath);
+bool cleanFile(const fs::path& filePath, bool& changed);
 
 #endif

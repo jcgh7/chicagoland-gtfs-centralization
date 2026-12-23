@@ -5,6 +5,11 @@ int main(){
     fs::path ctaGTFSPath = "cta";
     fs::path metraGTFSPath = "metra";
     fs::path paceGTFSPath = "pace";
+    printf("Cleaning Metra files...\n");
+    if(!cleanMetraFiles(metraGTFSPath)){
+        std::cerr << "Failed to clean Metra files." << std::endl;
+        return 1;
+    }
     if(fs::exists(ctaGTFSPath) && fs::is_directory(ctaGTFSPath) && fs::exists(metraGTFSPath) && fs::is_directory(metraGTFSPath) && fs::exists(paceGTFSPath) && fs::is_directory(paceGTFSPath)){
         printf("All GTFS directories exist.\n");
         try{
@@ -18,19 +23,9 @@ int main(){
             db.exec("CREATE TABLE IF NOT EXISTS stops (stop_id TEXT PRIMARY KEY, stop_name TEXT, stop_desc TEXT, stop_lat REAL, stop_lon REAL, zone_id TEXT, stop_url TEXT, location_type INTEGER, parent_station TEXT, wheelchair_boarding INTEGER)");
             db.exec("CREATE TABLE IF NOT EXISTS trips (route_id TEXT, service_id TEXT, trip_id TEXT PRIMARY KEY, direction STRING, block_id TEXT, shape_id TEXT)");
             db.exec("CREATE TABLE IF NOT EXISTS transfers (from_stop_id TEXT, to_stop_id TEXT, transfer_type INTEGER, crow_fly_distance_meters REAL)");
-            printf("Tables initialized, creating indices...\n");
-            db.exec("CREATE INDEX IF NOT EXISTS idx_calendar_service_id ON calendar(service_id)");
-            db.exec("CREATE INDEX IF NOT EXISTS idx_calendar_dates_service_id ON calendar_dates(service_id)");
-            db.exec("CREATE INDEX IF NOT EXISTS idx_routes_route_id ON routes(route_id)");
-            db.exec("CREATE INDEX IF NOT EXISTS idx_shapes_shape_id ON shapes(shape_id)");
-            db.exec("CREATE INDEX IF NOT EXISTS idx_stop_times_trip_id ON stop_times(trip_id)");
-            db.exec("CREATE INDEX IF NOT EXISTS idx_stop_times_stop_id ON stop_times(stop_id)");
-            db.exec("CREATE INDEX IF NOT EXISTS idx_stops_stop_id ON stops(stop_id)");
-            db.exec("CREATE INDEX IF NOT EXISTS idx_trips_route_id ON trips(route_id)");
-            db.exec("CREATE INDEX IF NOT EXISTS idx_transfers_from_stop_id ON transfers(from_stop_id)");
-            db.exec("CREATE INDEX IF NOT EXISTS idx_transfers_to_stop_id ON transfers(to_stop_id)");
+            printf("Tables initialized, creating spatial index...\n");
             db.exec("CREATE VIRTUAL TABLE IF NOT EXISTS stop_spatial USING rtree(id, min_lat, max_lat, min_lon, max_lon)");
-            printf("Indices and spatial indexes created, importing GTFS data...\n");
+            printf("Spatial index created, importing GTFS data...\n");
             printf("Importing calendar_dates...\n");
             importCSVToDbSetHeaders(db, "cta/calendar_dates.txt", "calendar_dates", {"service_id", "date", "exception_type"});
             importCSVToDbSetHeaders(db, "metra/calendar_dates.txt", "calendar_dates", {"service_id", "date", "exception_type"});
@@ -55,6 +50,25 @@ int main(){
             importCSVToDbSetHeaders(db, "cta/stops.txt", "stops", {"stop_id", "stop_name", "stop_desc", "stop_lat", "stop_lon", "zone_id", "stop_url", "location_type", "parent_station", "wheelchair_boarding"});
             importCSVToDbSetHeaders(db, "metra/stops.txt", "stops", {"stop_id", "stop_name", "stop_desc", "stop_lat", "stop_lon", "zone_id", "stop_url", "location_type", "parent_station", "wheelchair_boarding"});
             importCSVToDbSetHeaders(db, "pace/stops.txt", "stops", {"stop_id", "stop_name", "stop_desc", "stop_lat", "stop_lon", "zone_id", "stop_url", "location_type", "parent_station", "wheelchair_boarding"});
+            printf("Importing trips...\n");
+            importCSVToDbSetHeaders(db, "cta/trips.txt", "trips", {"route_id", "service_id", "trip_id", "direction", "block_id", "shape_id"});
+            importCSVToDbSetHeaders(db, "metra/trips.txt", "trips", {"route_id", "service_id", "trip_id", "direction", "block_id", "shape_id"});
+            importCSVToDbSetHeaders(db, "pace/trips.txt", "trips", {"route_id", "service_id", "trip_id", "direction", "block_id", "shape_id"});
+            printf("Calculating transfers...\n");
+
+
+            printf("Creating indices...\n");
+            db.exec("CREATE INDEX IF NOT EXISTS idx_calendar_service_id ON calendar(service_id)");
+            db.exec("CREATE INDEX IF NOT EXISTS idx_calendar_dates_service_id ON calendar_dates(service_id)");
+            db.exec("CREATE INDEX IF NOT EXISTS idx_routes_route_id ON routes(route_id)");
+            db.exec("CREATE INDEX IF NOT EXISTS idx_shapes_shape_id ON shapes(shape_id)");
+            db.exec("CREATE INDEX IF NOT EXISTS idx_stop_times_trip_id ON stop_times(trip_id)");
+            db.exec("CREATE INDEX IF NOT EXISTS idx_stop_times_stop_id ON stop_times(stop_id)");
+            db.exec("CREATE INDEX IF NOT EXISTS idx_stops_stop_id ON stops(stop_id)");
+            db.exec("CREATE INDEX IF NOT EXISTS idx_trips_route_id ON trips(route_id)");
+            db.exec("CREATE INDEX IF NOT EXISTS idx_transfers_from_stop_id ON transfers(from_stop_id)");
+            db.exec("CREATE INDEX IF NOT EXISTS idx_transfers_to_stop_id ON transfers(to_stop_id)");
+
         }
         catch(SQLite::Exception& e){
             std::cerr << "SQLite exception: " << e.what() << std::endl;
@@ -104,6 +118,16 @@ void importCSVToDbSetHeaders(SQLite::Database &db, const std::string &csvFilePat
                     continue;
                 }
             }
+            else if(csvFilePath.find("cta") == std::string::npos && headers[i] == "direction"){
+                std::string value;
+                if(csvFilePath.find("metra") != std::string::npos){
+                    value = row["direction_id"].get<int>() == 0 ? "Outbound" : "Inbound";
+                }
+                if(csvFilePath.find("pace") != std::string::npos){
+                    value = row["direction_text"].get<std::string>();
+                }
+                query.bind(i + 1, value);
+            }
             if(std::find(fileHeaders.begin(), fileHeaders.end(), headers[i]) == fileHeaders.end()){
                 query.bind(i + 1, defaultValues[headers[i]]);
                 continue;
@@ -116,4 +140,76 @@ void importCSVToDbSetHeaders(SQLite::Database &db, const std::string &csvFilePat
     }
 
     transaction.commit();
+}
+
+bool cleanFile(const fs::path& filePath, bool& changed)
+{
+    std::ifstream input(filePath, std::ios::binary);
+    if (!input) {
+        std::cerr << "Could not open " << filePath << " for reading.\n";
+        return false;
+    }
+
+    std::string contents((std::istreambuf_iterator<char>(input)),
+                         std::istreambuf_iterator<char>());
+    if (input.bad()) {
+        std::cerr << "Could not read " << filePath << ".\n";
+        return false;
+    }
+
+    std::string cleanedContents;
+    cleanedContents.reserve(contents.size());
+
+    for (std::size_t i = 0; i < contents.size(); ++i) {
+        if (contents[i] == ',') {
+            while (!cleanedContents.empty() && cleanedContents.back() == ' ') {
+                cleanedContents.pop_back();
+                changed = true;
+            }
+            cleanedContents.push_back(',');
+            while (i + 1 < contents.size() && contents[i + 1] == ' ') {
+                ++i;
+                changed = true;
+            }
+        } else {
+            cleanedContents.push_back(contents[i]);
+        }
+    }
+
+    if (!changed) {
+        return true;
+    }
+
+    std::ofstream output(filePath, std::ios::binary | std::ios::trunc);
+    if (!output) {
+        std::cerr << "Could not open " << filePath << " for writing.\n";
+        return false;
+    }
+    output.write(cleanedContents.data(),
+                 static_cast<std::streamsize>(cleanedContents.size()));
+    if (!output) {
+        std::cerr << "Could not write " << filePath << ".\n";
+        return false;
+    }
+
+    return true;
+}
+
+bool cleanMetraFiles(const fs::path& directoryPath){
+    for (const auto& entry : fs::directory_iterator(directoryPath)) {
+        if (entry.is_regular_file() && entry.path().extension() == ".txt") {
+            bool changed = false;
+            if (cleanFile(entry.path(), changed)) {
+                if (changed) {
+                    std::cout << "Cleaned file: " << entry.path() << std::endl;
+                } else {
+                    std::cout << "No changes needed for file: " << entry.path() << std::endl;
+                }
+            } else {
+                std::cerr << "Failed to clean file: " << entry.path() << std::endl;
+                return false;
+            }
+        }
+    }
+    return true;
 }
