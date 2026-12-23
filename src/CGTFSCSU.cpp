@@ -331,17 +331,14 @@ void fixCTADirection(SQLite::Database &db){
         if(headsignQuery.executeStep()){
             std::string stop_headsign = headsignQuery.getColumn("stop_headsign").getString();
             std::string direction;
-            if(stop_headsign.find("Loop") != std::string::npos){
-                direction = "Inbound";
-            }
-            else if(stop_headsign.find("Skokie") != std::string::npos){
+            if(stop_headsign.find("Skokie") != std::string::npos){
                 direction = "North";
             }
             else if(stop_headsign.find("Howard") != std::string::npos){
                 direction = "South";
             }
             else{
-                direction = "Outbound";
+                direction = "LoopLine";
             }
             updateDirectionQuery.bind(1, direction);
             updateDirectionQuery.bind(2, trip_id);

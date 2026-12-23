@@ -155,8 +155,8 @@
         <li>Retain <code>direction</code> from CTA</li>
         <li>Copy <code>direction_text</code> from Pace into <code>direction</code>, remove <code>direction_text</code></li>
         <li>Copy <code>direction_id</code> from Metra into <code>direction</code> (converting <code>1</code> to <code>Inbound</code> and <code>0</code> to <code>Outbound</code>), remove <code>direction_id</code></li>
-        <li>Add direction information for CTA Orange, Purple, Pink, Brown lines -- set <code>direction</code> to <code>Inbound</code> for service towards the Loop and <code>Outbound</code> for service away from the Loop (determined using headsign information)</li>
-        <li>Add direction information for CTA Yellow line -- set <code>direction</code> to <code>North</code> for service towards Skokie and <code>South</code> for service towards Howard</li>
+        <li>Add direction for CTA Orange, Purple, Pink, Brown lines -- set <code>direction</code> to <code>LoopLine</code> (since one <code>trip_id</code> has two directions)</li>
+        <li>Add direction for CTA Yellow line -- set <code>direction</code> to <code>North</code> for service towards Skokie and <code>South</code> for service towards Howard</li>
         <li>Remove <code>wheelchair_accessible</code> (all vehicles are accessible, see <code>wheelchair_boarding</code> in <code>stops</code> for stop accessibility)</li>
         <li>Move Metra's <code>trip_headsign</code> to <code>stop_headsign</code> in <code>stop_times</code>, remove <code>trip_headsign</code> from <code>trips</code></li>
         <li>Remove CTA-only <code>schd_trip_id</code> field (did not provide any additional information)</li>

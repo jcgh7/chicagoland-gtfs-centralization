@@ -50,7 +50,7 @@ route_id,service_id,trip_id,shape_id,block_id,direction
 - Move trip_headsign to stop_headsign in stop_times for Metra
 - Remove schd_trip_id from CTA
 - Move bikes_allowed in Pace to stop_times
-- Also for direction, CTA loop lines will have inbound/outbound, corresponding to whether or not the headsign shows Loop
+- Also for direction, CTA loop lines will have direction "LoopLine", as one trip has two directions 
 - Also for direction, the CTA yellow line will have North and South based on if the headsign shows Skokie or Howard
 - add agency_id to trips
 
@@ -63,6 +63,3 @@ from_stop_id,to_stop_id,transfer_type,crow_fly_distance_meters
 Tables metra_fare_attributes and metra_fare_rules
 - contain the fare_attributes and fare_rules data from Metra's GTFS, this data is not provided by other agencies
 - remove route_id and contains_id from fare_rules, unused
-
-TODOS:
-- fix direction information for loop lines, as one trip goes two directions...
