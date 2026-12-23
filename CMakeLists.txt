@@ -36,8 +36,6 @@ add_executable(CGTFSCSU src/CGTFSCSU.cpp)
 
 # target_link_libraries(loadStopsAndTransfers PRIVATE SQLiteCpp csv)
 # target_include_directories(loadStopsAndTransfers PRIVATE src include csv)
-# target_link_libraries(addEverythingElse PRIVATE SQLiteCpp csv)
-# target_include_directories(addEverythingElse PRIVATE src include csv)
 target_link_libraries(CGTFSCSU PRIVATE SQLiteCpp csv)
 target_include_directories(CGTFSCSU PRIVATE src include csv)
 # target_sources(loadStopsAndTransfers PRIVATE
