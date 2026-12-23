@@ -1,3 +1,8 @@
+Table agency
+agency_id,agency_name,agency_url,agency_timezone,agency_lang,agency_phone,agency_fare_url
+- remove agency_email from Pace
+- add Metra's phone number
+
 Table calendar_dates
 service_id,date,exception_type
 - no changes
@@ -47,6 +52,7 @@ route_id,service_id,trip_id,shape_id,block_id,direction
 - Move bikes_allowed in Pace to stop_times
 - Also for direction, CTA loop lines will have inbound/outbound, corresponding to whether or not the headsign shows Loop
 - Also for direction, the CTA yellow line will have North and South based on if the headsign shows Skokie or Howard
+- add agency_id to trips
 
 Table transfers
 from_stop_id,to_stop_id,transfer_type,crow_fly_distance_meters

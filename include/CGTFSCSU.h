@@ -36,5 +36,6 @@ void fixCTADirection(SQLite::Database &db);
 void fixMetraWheelchairBoarding(SQLite::Database &db);
 void fixMissingRouteShortNames(SQLite::Database &db);
 void addCTAStopURLs(SQLite::Database &db);
+void addMetraPhoneNumber(SQLite::Database &db);
 
 #endif

@@ -17,17 +17,22 @@ int main(){
         try{
             SQLite::Database db("transit.db", SQLite::OPEN_READWRITE|SQLite::OPEN_CREATE);
             printf("Initializing tables...\n");
+            db.exec("CREATE TABLE IF NOT EXISTS agency (agency_id TEXT PRIMARY KEY, agency_name TEXT, agency_url TEXT, agency_timezone TEXT, agency_lang TEXT, agency_phone TEXT, agency_fare_url TEXT)");
             db.exec("CREATE TABLE IF NOT EXISTS calendar_dates (service_id TEXT, date TEXT, exception_type INTEGER)");
             db.exec("CREATE TABLE IF NOT EXISTS calendar (service_id TEXT, monday INTEGER, tuesday INTEGER, wednesday INTEGER, thursday INTEGER, friday INTEGER, saturday INTEGER, sunday INTEGER, start_date TEXT, end_date TEXT)");
             db.exec("CREATE TABLE IF NOT EXISTS routes (route_id TEXT, agency_id TEXT, route_short_name TEXT, route_long_name TEXT, route_type INTEGER, route_url TEXT, route_color TEXT, route_text_color TEXT)");
             db.exec("CREATE TABLE IF NOT EXISTS shapes (shape_id TEXT, shape_pt_lat REAL, shape_pt_lon REAL, shape_pt_sequence INTEGER, shape_dist_traveled REAL)");
             db.exec("CREATE TABLE IF NOT EXISTS stop_times (trip_id TEXT, arrival_time TEXT, departure_time TEXT, stop_id TEXT, stop_sequence INTEGER, stop_headsign TEXT, pickup_type INTEGER, drop_off_type INTEGER, shape_dist_traveled REAL, center_boarding INTEGER, south_boarding INTEGER, bikes_allowed INTEGER)");
             db.exec("CREATE TABLE IF NOT EXISTS stops (stop_id TEXT PRIMARY KEY, stop_name TEXT, stop_desc TEXT, stop_lat REAL, stop_lon REAL, zone_id TEXT, stop_url TEXT, location_type INTEGER, parent_station TEXT, wheelchair_boarding INTEGER)");
-            db.exec("CREATE TABLE IF NOT EXISTS trips (route_id TEXT, service_id TEXT, trip_id TEXT PRIMARY KEY, direction STRING, block_id TEXT, shape_id TEXT)");
+            db.exec("CREATE TABLE IF NOT EXISTS trips (route_id TEXT, agency_id TEXT, service_id TEXT, trip_id TEXT PRIMARY KEY, direction STRING, block_id TEXT, shape_id TEXT)");
             db.exec("CREATE TABLE IF NOT EXISTS transfers (from_stop_id TEXT, to_stop_id TEXT, transfer_type INTEGER, crow_fly_distance_meters REAL)");
             printf("Tables initialized, creating spatial index...\n");
             db.exec("CREATE VIRTUAL TABLE IF NOT EXISTS stop_spatial USING rtree(id, min_lat, max_lat, min_lon, max_lon)");
             printf("Spatial index created, importing GTFS data...\n");
+            printf("Importing agencies...\n");
+            importCSVToDbSetHeaders(db, "cta/agency.txt", "agency", {"agency_id", "agency_name", "agency_url", "agency_timezone", "agency_lang", "agency_phone", "agency_fare_url"});
+            importCSVToDbSetHeaders(db, "metra/agency.txt", "agency", {"agency_id", "agency_name", "agency_url", "agency_timezone", "agency_lang", "agency_phone", "agency_fare_url"});
+            importCSVToDbSetHeaders(db, "pace/agency.txt", "agency", {"agency_id", "agency_name", "agency_url", "agency_timezone", "agency_lang", "agency_phone", "agency_fare_url"});
             printf("Importing calendar_dates...\n");
             importCSVToDbSetHeaders(db, "cta/calendar_dates.txt", "calendar_dates", {"service_id", "date", "exception_type"});
             importCSVToDbSetHeaders(db, "metra/calendar_dates.txt", "calendar_dates", {"service_id", "date", "exception_type"});
@@ -53,9 +58,9 @@ int main(){
             importCSVToDbSetHeaders(db, "metra/stops.txt", "stops", {"stop_id", "stop_name", "stop_desc", "stop_lat", "stop_lon", "zone_id", "stop_url", "location_type", "parent_station", "wheelchair_boarding"});
             importCSVToDbSetHeaders(db, "pace/stops.txt", "stops", {"stop_id", "stop_name", "stop_desc", "stop_lat", "stop_lon", "zone_id", "stop_url", "location_type", "parent_station", "wheelchair_boarding"});
             printf("Importing trips...\n");
-            importCSVToDbSetHeaders(db, "cta/trips.txt", "trips", {"route_id", "service_id", "trip_id", "direction", "block_id", "shape_id"});
-            importCSVToDbSetHeaders(db, "metra/trips.txt", "trips", {"route_id", "service_id", "trip_id", "direction", "block_id", "shape_id"});
-            importCSVToDbSetHeaders(db, "pace/trips.txt", "trips", {"route_id", "service_id", "trip_id", "direction", "block_id", "shape_id"});
+            importCSVToDbSetHeaders(db, "cta/trips.txt", "trips", {"route_id", "agency_id", "service_id", "trip_id", "direction", "block_id", "shape_id"});
+            importCSVToDbSetHeaders(db, "metra/trips.txt", "trips", {"route_id", "agency_id", "service_id", "trip_id", "direction", "block_id", "shape_id"});
+            importCSVToDbSetHeaders(db, "pace/trips.txt", "trips", {"route_id", "agency_id", "service_id", "trip_id", "direction", "block_id", "shape_id"});
             printf("Creating indices...\n");
             db.exec("CREATE INDEX IF NOT EXISTS idx_calendar_service_id ON calendar(service_id)");
             db.exec("CREATE INDEX IF NOT EXISTS idx_calendar_dates_service_id ON calendar_dates(service_id)");
@@ -82,6 +87,8 @@ int main(){
             fixMissingRouteShortNames(db);
             printf("Adding CTA stop URLs...\n");
             addCTAStopURLs(db);
+            printf("Adding Metra phone number...\n");
+            addMetraPhoneNumber(db);
             printf("Done!\n");
         }
         catch(SQLite::Exception& e){
@@ -137,6 +144,20 @@ void importCSVToDbSetHeaders(SQLite::Database &db, const std::string &csvFilePat
                 }
                 if(csvFilePath.find("pace") != std::string::npos){
                     value = row["direction_text"].get<std::string>();
+                }
+                query.bind(i + 1, value);
+                continue;
+            }
+            else if(headers[i] == "agency_id"){
+                std::string value;
+                if(csvFilePath.find("cta") != std::string::npos){
+                    value = "50066";
+                }
+                else if(csvFilePath.find("metra") != std::string::npos){
+                    value = "Metra";
+                }
+                else if(csvFilePath.find("pace") != std::string::npos){
+                    value = "50113";
                 }
                 query.bind(i + 1, value);
                 continue;
@@ -363,4 +384,11 @@ void addCTAStopURLs(SQLite::Database &db){
         getParentStationName.reset();
     }
     transaction.commit();
+}
+
+void addMetraPhoneNumber(SQLite::Database &db){
+    SQLite::Statement query(db, "UPDATE agency SET agency_phone = ? WHERE agency_id = ?");
+    query.bind(1, "312-MY-METRA");
+    query.bind(2, "Metra");
+    query.exec();
 }
