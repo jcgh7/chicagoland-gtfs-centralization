@@ -54,9 +54,6 @@ int main(){
             importCSVToDbSetHeaders(db, "cta/trips.txt", "trips", {"route_id", "service_id", "trip_id", "direction", "block_id", "shape_id"});
             importCSVToDbSetHeaders(db, "metra/trips.txt", "trips", {"route_id", "service_id", "trip_id", "direction", "block_id", "shape_id"});
             importCSVToDbSetHeaders(db, "pace/trips.txt", "trips", {"route_id", "service_id", "trip_id", "direction", "block_id", "shape_id"});
-            printf("Calculating transfers...\n");
-
-
             printf("Creating indices...\n");
             db.exec("CREATE INDEX IF NOT EXISTS idx_calendar_service_id ON calendar(service_id)");
             db.exec("CREATE INDEX IF NOT EXISTS idx_calendar_dates_service_id ON calendar_dates(service_id)");
@@ -68,6 +65,8 @@ int main(){
             db.exec("CREATE INDEX IF NOT EXISTS idx_trips_route_id ON trips(route_id)");
             db.exec("CREATE INDEX IF NOT EXISTS idx_transfers_from_stop_id ON transfers(from_stop_id)");
             db.exec("CREATE INDEX IF NOT EXISTS idx_transfers_to_stop_id ON transfers(to_stop_id)");
+            printf("Finding transfers...\n");
+            findTransfers(db, 200);
 
         }
         catch(SQLite::Exception& e){
@@ -121,12 +120,13 @@ void importCSVToDbSetHeaders(SQLite::Database &db, const std::string &csvFilePat
             else if(csvFilePath.find("cta") == std::string::npos && headers[i] == "direction"){
                 std::string value;
                 if(csvFilePath.find("metra") != std::string::npos){
-                    value = row["direction_id"].get<int>() == 0 ? "Outbound" : "Inbound";
+                    value = row["direction_id"].get<std::string>() == "0" ? "Outbound" : "Inbound";
                 }
                 if(csvFilePath.find("pace") != std::string::npos){
                     value = row["direction_text"].get<std::string>();
                 }
                 query.bind(i + 1, value);
+                continue;
             }
             if(std::find(fileHeaders.begin(), fileHeaders.end(), headers[i]) == fileHeaders.end()){
                 query.bind(i + 1, defaultValues[headers[i]]);
@@ -212,4 +212,62 @@ bool cleanMetraFiles(const fs::path& directoryPath){
         }
     }
     return true;
+}
+
+void findTransfers(SQLite::Database &db, double transfer_distance_meters){
+    SQLite::Statement query(db, R"(
+        SELECT id FROM stop_spatial 
+        WHERE min_lat >= ? 
+        AND max_lat <= ? 
+        AND min_lon >= ? 
+        AND max_lon <= ? 
+        AND id > ?
+    )");
+
+    SQLite::Statement getStops(db, "SELECT rowid, * FROM stops");
+
+    int i = 0;
+
+    while(getStops.executeStep()){
+        std::string stop_id = getStops.getColumn("stop_id").getString();
+        double stop_lat = getStops.getColumn("stop_lat").getDouble();
+        double stop_lon = getStops.getColumn("stop_lon").getDouble();
+
+        double latDelta = transfer_distance_meters * 9.0033e-6;
+        double lonDelta = transfer_distance_meters * 1.2047e-5;
+
+        double lat_min = stop_lat - latDelta;
+        double lat_max = stop_lat + latDelta;
+        double lon_min = stop_lon - lonDelta;
+        double lon_max = stop_lon + lonDelta;
+
+        query.bind(1, lat_min);
+        query.bind(2, lat_max);
+        query.bind(3, lon_min);
+        query.bind(4, lon_max);
+        query.bind(5, getStops.getColumn("rowid").getInt());
+
+        while(query.executeStep()){
+            int rowid = query.getColumn("id").getInt();
+            SQLite::Statement getTransferStop(db, "SELECT stop_id FROM stops WHERE rowid = ?");
+            getTransferStop.bind(1, rowid);
+            if(getTransferStop.executeStep()){
+                std::string transfer_stop_id = getTransferStop.getColumn("stop_id").getString();
+                double stop_lat2 = getTransferStop.getColumn("stop_lat").getDouble();
+                double stop_lon2 = getTransferStop.getColumn("stop_lon").getDouble();
+                double distance = abs(stop_lat - stop_lat2) / 9.0033e-6 + abs(stop_lon - stop_lon2) / 1.2047e-5;
+                SQLite::Statement insertTransfer(db, "INSERT INTO transfers (from_stop_id, to_stop_id, transfer_type, crow_fly_distance_meters) VALUES (?, ?, ?, ?)");
+                insertTransfer.bind(1, stop_id);
+                insertTransfer.bind(2, transfer_stop_id);
+                insertTransfer.bind(3, 0); 
+                insertTransfer.bind(4, distance); 
+                insertTransfer.exec();
+            }
+        }
+        query.reset();
+        i++;
+        if(i % 100 == 0){
+            printf("Processed %d stops for transfers...\n", i);
+        }
+    }
 }

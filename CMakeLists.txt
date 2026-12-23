@@ -28,14 +28,14 @@ FetchContent_Declare(
 
 FetchContent_MakeAvailable(csv)
 
-add_executable(loadStopsAndTransfers src/loadStopsAndTransfers.cpp)
-add_executable(cleanMetraData src/cleanMetraData.cpp)
+# add_executable(loadStopsAndTransfers src/loadStopsAndTransfers.cpp)
+# add_executable(cleanMetraData src/cleanMetraData.cpp)
 # add_executable(addEverythingElse src/addEverythingElse.cpp)
 
 add_executable(CGTFSCSU src/CGTFSCSU.cpp)
 
-target_link_libraries(loadStopsAndTransfers PRIVATE SQLiteCpp csv)
-target_include_directories(loadStopsAndTransfers PRIVATE src include csv)
+# target_link_libraries(loadStopsAndTransfers PRIVATE SQLiteCpp csv)
+# target_include_directories(loadStopsAndTransfers PRIVATE src include csv)
 # target_link_libraries(addEverythingElse PRIVATE SQLiteCpp csv)
 # target_include_directories(addEverythingElse PRIVATE src include csv)
 target_link_libraries(CGTFSCSU PRIVATE SQLiteCpp csv)

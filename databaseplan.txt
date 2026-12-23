@@ -49,3 +49,9 @@ from_stop_id,to_stop_id,transfer_type,crow_fly_distance_meters
 - from_stop_id and to_stop_id generated based on proximity
 - transfer_type is always 0
 - crow_flies_distance calcluated based on distance formula
+
+
+
+TODOS:
+- Route table has route_short_name missing in some cases - make it a copy of route_id if it would otherwise be blank
+- CTA loop lines have direction 0
