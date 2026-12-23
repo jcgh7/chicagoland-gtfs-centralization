@@ -17,7 +17,7 @@ int main(){
         try{
             SQLite::Database db("transit.db", SQLite::OPEN_READWRITE|SQLite::OPEN_CREATE);
             printf("Initializing tables...\n");
-            db.exec("CREATE TABLE IF NOT EXISTS agency (agency_id TEXT PRIMARY KEY, agency_name TEXT, agency_url TEXT, agency_timezone TEXT, agency_lang TEXT, agency_phone TEXT, agency_fare_url TEXT)");
+            db.exec("CREATE TABLE IF NOT EXISTS agency (agency_id TEXT PRIMARY KEY, agency_name TEXT, agency_url TEXT, agency_timezone TEXT, agency_lang TEXT, agency_phone TEXT, agency_fare_url TEXT, agency_email TEXT)");
             db.exec("CREATE TABLE IF NOT EXISTS calendar_dates (service_id TEXT, date TEXT, exception_type INTEGER)");
             db.exec("CREATE TABLE IF NOT EXISTS calendar (service_id TEXT, monday INTEGER, tuesday INTEGER, wednesday INTEGER, thursday INTEGER, friday INTEGER, saturday INTEGER, sunday INTEGER, start_date TEXT, end_date TEXT)");
             db.exec("CREATE TABLE IF NOT EXISTS routes (route_id TEXT, agency_id TEXT, route_short_name TEXT, route_long_name TEXT, route_type INTEGER, route_url TEXT, route_color TEXT, route_text_color TEXT)");
@@ -32,9 +32,9 @@ int main(){
             db.exec("CREATE VIRTUAL TABLE IF NOT EXISTS stop_spatial USING rtree(id, min_lat, max_lat, min_lon, max_lon)");
             printf("Spatial index created, importing GTFS data...\n");
             printf("Importing agencies...\n");
-            importCSVToDbSetHeaders(db, "cta/agency.txt", "agency", {"agency_id", "agency_name", "agency_url", "agency_timezone", "agency_lang", "agency_phone", "agency_fare_url"});
-            importCSVToDbSetHeaders(db, "metra/agency.txt", "agency", {"agency_id", "agency_name", "agency_url", "agency_timezone", "agency_lang", "agency_phone", "agency_fare_url"});
-            importCSVToDbSetHeaders(db, "pace/agency.txt", "agency", {"agency_id", "agency_name", "agency_url", "agency_timezone", "agency_lang", "agency_phone", "agency_fare_url"});
+            importCSVToDbSetHeaders(db, "cta/agency.txt", "agency", {"agency_id", "agency_name", "agency_url", "agency_timezone", "agency_lang", "agency_phone", "agency_fare_url", "agency_email"});
+            importCSVToDbSetHeaders(db, "metra/agency.txt", "agency", {"agency_id", "agency_name", "agency_url", "agency_timezone", "agency_lang", "agency_phone", "agency_fare_url", "agency_email"});
+            importCSVToDbSetHeaders(db, "pace/agency.txt", "agency", {"agency_id", "agency_name", "agency_url", "agency_timezone", "agency_lang", "agency_phone", "agency_fare_url", "agency_email"});
             printf("Importing calendar_dates...\n");
             importCSVToDbSetHeaders(db, "cta/calendar_dates.txt", "calendar_dates", {"service_id", "date", "exception_type"});
             importCSVToDbSetHeaders(db, "metra/calendar_dates.txt", "calendar_dates", {"service_id", "date", "exception_type"});

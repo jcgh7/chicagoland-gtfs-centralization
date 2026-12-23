@@ -16,7 +16,8 @@ std::map<std::string, std::string> defaultValues = {
     {"zone_id", ""},
     {"wheelchair_boarding", "1"},
     {"stop_url", ""},
-    {"parent_station", ""}
+    {"parent_station", ""},
+    {"agency_email", ""}
 };
 
 #include <filesystem>

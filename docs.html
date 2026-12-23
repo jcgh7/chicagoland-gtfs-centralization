@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Chicagoland GTFS Centralization and Standardization</title>
+  <style>
+    :root {
+      color-scheme: light;
+      font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+      color: #202936;
+      background: #f4f6f8;
+      line-height: 1.6;
+    }
+    body {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 2rem 1.25rem 4rem;
+    }
+    header, section {
+      background: #fff;
+      border: 1px solid #dce2e8;
+      border-radius: 8px;
+      margin-bottom: 1rem;
+      padding: 1.25rem 1.5rem;
+    }
+    h1, h2, h3 { line-height: 1.25; }
+    h1 { margin-top: 0; font-size: 1.9rem; }
+    h2 { margin-top: 0; font-size: 1.35rem; }
+    h3 { margin-bottom: 0.35rem; font-size: 1.05rem; }
+    p { margin: 0.5rem 0 0.85rem; }
+    ul { margin-top: 0.35rem; }
+    li { margin: 0.25rem 0; }
+    code {
+      background: #eef2f6;
+      border-radius: 3px;
+      padding: 0.1rem 0.3rem;
+    }
+    a { color: #1558a6; }
+    .lead { color: #465567; font-size: 1.1rem; }
+    .note {
+      border-left: 4px solid #d39b27;
+      background: #fff8e8;
+      padding: 0.75rem 1rem;
+    }
+    @media (max-width: 600px) {
+      body { padding: 1rem 0.75rem 2rem; }
+      header, section { padding: 1rem; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Chicagoland GTFS Centralization and Standardization</h1>
+    <p class="lead">A common SQLite database for CTA, Metra, and Pace transit data.</p>
+    <p>
+      This project brings the three agencies' GTFS files together and maps agency-specific
+      columns and values into a shared database layout. It fills selected gaps, centralizes similar fields, omits fields
+      that are not part of the shared layout, and derives nearby-stop transfers. It maintains
+      GTFS specification compliance for table names and fields for the majority of table and
+      field names; exceptions include <code>center_boarding</code> and <code>south_boarding</code> (Metra-specific), and <code>crow_fly_distance_meters</code> (derived).
+    </p>
+    <nav aria-label="Contents">
+      <strong>On this page</strong>
+      <ul>
+        <li><a href="#schema">Shared tables</a></li>
+        <li><a href="#normalization">Standardization details</a></li>
+        <li><a href="#agency-specific">Agency-specific files and fields</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <main>
+
+    <section id="schema">
+      <h2>Shared tables</h2>
+      <p>The main database contains the following common tables:</p>
+      <ul>
+        <li><code>agency</code>, <code>routes</code>, and <code>trips</code> — agency, route, and trip information.</li>
+        <li><code>calendar</code> and <code>calendar_dates</code> — weekly service and date exceptions.</li>
+        <li><code>shapes</code>, <code>stops</code>, and <code>stop_times</code> — geographic, stop, and schedule data.</li>
+        <li><code>transfers</code> — inferred connections between nearby stops.</li>
+      </ul>
+      <p>
+        Metra fare data is retained in the additional tables <code>metra_fare_attributes</code>
+        and <code>metra_fare_rules</code>, since CTA and Pace do not provide corresponding
+        fare files in this input set.
+      </p>
+    </section>
+
+    <section id="normalization">
+      <h2>Standardization details</h2>
+
+      <h3>Table <code>agency</code></h3>
+      <p>Contains <code>agency_id</code>, <code>agency_name</code>, <code>agency_url</code>, <code>agency_timezone</code>, <code>agency_lang</code>, <code>agency_phone</code>, <code>agency_fare_url</code>, and <code>agency_email</code></p>
+      <ul>
+        <li>Retains all fields from the original agency files.</li>
+        <li><code>agency_email</code> is left blank for CTA and Metra, who use contact forms.</li>
+      </ul>
+
+      <h3>Table <code>calendar_dates</code></h3>
+      <p>Contains <code>service_id</code>, <code>date</code>, and <code>exception_type</code></p>
+      <ul>
+        <li>Retains all fields from the original calendar_dates files.</li>
+      </ul>
+
+      <h3>Table <code>calendar</code></h3>
+      <p>Contains <code>service_id</code>, <code>monday</code>, <code>tuesday</code>, <code>wednesday</code>, <code>thursday</code>, <code>friday</code>, <code>saturday</code>, <code>sunday</code>, <code>start_date</code>, and <code>end_date</code></p>
+      <ul>
+        <li>Retains all fields from the original calendar files.</li>
+      </ul>
+
+      <h3>Table <code>routes</code></h3>
+      <p>Contains <code>agency_id</code>, <code>route_id</code>, <code>route_short_name</code>, <code>route_long_name</code>, <code>route_type</code>, <code>route_url</code>, <code>route_color</code>, and <code>route_text_color</code></p>
+      <ul>
+        <li>Remove <code>route_desc</code> field (blank in Metra and Pace data, not present in CTA data).</li>
+        <li>Fill in blank <code>route_short_name</code> values with <code>route_id</code></li>
+      </ul>
+
+      <h3>Table <code>shapes</code></h3>
+      <p>Contains <code>shape_id</code>, <code>shape_pt_lat</code>, <code>shape_pt_lon</code>, <code>shape_pt_sequence</code>, and <code>shape_dist_traveled</code></p>
+      <ul>
+        <li><code>shape_dist_traveled</code> is blank for Metra (field not in their data) and Pace (field left blank in their data)</li>
+      </ul>
+
+      <h3>Table <code>stop_times</code></h3>
+      <p>Contains <code>trip_id</code>, <code>arrival_time</code>, <code>departure_time</code>, <code>stop_id</code>, <code>stop_sequence</code>, <code>pickup_type</code>, <code>drop_off_type</code>, <code>stop_headsign</code>, <code>center_boarding</code>, <code>south_boarding</code>, <code>bikes_allowed</code>, and <code>shape_dist_traveled</code></p>
+      <ul>
+        <li>Remove Pace-only <code>geo_node_id</code> and <code>timepoint</code> fields</li>
+        <li>Set <code>drop_off_type</code> to <code>0</code> (allowed) for all CTA entries (field not in their data)</li>
+        <li>Remove Metra-only <code>notice</code> field</li>
+        <li>Fill in blank <code>stop_headsign</code> values with <code>trip_headsign</code> for Metra entries, these fields are left blank for Pace (not provided)</li>
+        <li>Retain <code>center_boarding</code> and <code>south_boarding</code> fields from Metra, these fields are blank for CTA and Pace (Metra-specific)</li>
+        <li>Retain <code>bikes_allowed</code> from Metra, set to <code>1</code> for CTA (allowed), and import Pace values from trip data</li>
+        <li>Retain <code>shape_dist_traveled</code> from CTA, left blank for Metra and Pace (not provided)</li>
+      </ul>
+
+      <h3>Table <code>stops</code></h3>
+      <p>Contains <code>stop_id</code>, <code>stop_name</code>, <code>stop_lat</code>, <code>stop_lon</code>, <code>stop_desc</code>, <code>zone_id</code>, <code>wheelchair_boarding</code>, <code>stop_url</code>, <code>location_type</code>, and <code>parent_station</code></p>
+      <ul>
+        <li>Retain <code>stop_desc</code> from CTA, left blank for Metra and Pace (not provided)</li>
+        <li>Remove <code>stop_code</code> (did not provide any additional information)</li>
+        <li>Retain <code>zone_id</code> from Metra, left blank for CTA and Pace (not provided)</li>
+        <li>Set <code>wheelchair_boarding</code> to <code>1</code> (accessible) for all Pace stops, retain CTA and Metra values, except change Metra values of <code>0</code> (unknown) to <code>2</code> (not accessible) (the Metra dataset improperly categorizes these stops)</li>
+        <li>Remove Pace-only <code>geo_node_id</code> field</li>
+        <li>Retain <code>stop_url</code> from Metra, add CTA "L" stop URLs, leave Pace stop URLs blank (don't exist)</li>
+        <li>Retain <code>location_type</code> from CTA, set all Metra stops to <code>1</code> (train station) and set all Pace stops to <code>0</code> (bus stop)</li>
+        <li>Retain <code>parent_station</code> from CTA, left blank for Metra and Pace (not provided)</li>
+      </ul>
+
+      <h3>Table <code>trips</code></h3>
+      <p>Contains <code>route_id</code>, <code>service_id</code>, <code>trip_id</code>, <code>shape_id</code>, <code>block_id</code>, and <code>direction</code></p>
+      <ul>
+        <li>Retain <code>block_id</code> from all agencies (currently blank for Metra, as it is blank in Metra's data)</li>
+        <li>Retain <code>direction</code> from CTA</li>
+        <li>Copy <code>direction_text</code> from Pace into <code>direction</code>, remove <code>direction_text</code></li>
+        <li>Copy <code>direction_id</code> from Metra into <code>direction</code> (converting <code>1</code> to <code>Inbound</code> and <code>0</code> to <code>Outbound</code>), remove <code>direction_id</code></li>
+        <li>Add direction information for CTA Orange, Purple, Pink, Brown lines -- set <code>direction</code> to <code>Inbound</code> for service towards the Loop and <code>Outbound</code> for service away from the Loop (determined using headsign information)</li>
+        <li>Add direction information for CTA Yellow line -- set <code>direction</code> to <code>North</code> for service towards Skokie and <code>South</code> for service towards Howard</li>
+        <li>Remove <code>wheelchair_accessible</code> (all vehicles are accessible, see <code>wheelchair_boarding</code> in <code>stops</code> for stop accessibility)</li>
+        <li>Move Metra's <code>trip_headsign</code> to <code>stop_headsign</code> in <code>stop_times</code>, remove <code>trip_headsign</code> from <code>trips</code></li>
+        <li>Remove CTA-only <code>schd_trip_id</code> field (did not provide any additional information)</li>
+        <li>Move Pace's <code>bikes_allowed</code> to <code>stop_times</code>, remove <code>bikes_allowed</code> from <code>trips</code></li>
+        <li>Add <code>agency_id</code> field</li>
+      </ul>
+
+      <h3>Table <code>transfers</code></h3>
+      <p>Contains <code>from_stop_id</code>, <code>to_stop_id</code>, <code>transfer_type</code>, and <code>crow_fly_distance_meters</code></p>
+      <ul>
+        <li>Derived from nearby stops in the <code>stops</code> table, using a 200 meter radius</li>
+        <li>Set <code>transfer_type</code> to <code>0</code> (standard transfer)</li>
+        <li>Set <code>crow_fly_distance_meters</code> to the distance between the two stops in meters</li>
+      </ul>
+
+      <h3>Tables <code>metra_fare_attributes</code> and <code>metra_fare_rules</code></h3>
+      <p>Contains Metra fare information, similar information not provided by CTA or Pace</p>
+    </section>
+
+    <section id="agency-specific">
+      <h2>Agency-specific files and fields</h2>
+      <p>
+        The consolidated database only imports fields represented in its shared table
+        layouts and the Metra fare tables. As a result, agency-specific data such as Pace's
+        <code>geo_node_id</code>, Metra's stop-time <code>notice</code>, and CTA's
+        <code>schd_trip_id</code> is not represented in those shared tables. CTA
+        <code>frequencies.txt</code> (blank) and Pace <code>feed_info.txt</code> and
+        <code>license_terms.txt</code> (included separately) are also not imported.
+      </p>
+    </section>
+    
+  </main>
+</body>
+</html>
