@@ -67,7 +67,11 @@ int main(){
             db.exec("CREATE INDEX IF NOT EXISTS idx_transfers_to_stop_id ON transfers(to_stop_id)");
             printf("Finding transfers...\n");
             findTransfers(db, 200);
-
+            printf("Moving Metra headsigns...\n");
+            moveInformationToStopTimes(db, "metra/trips.txt", "stop_headsign", "trip_headsign");
+            printf("Moving Pace bike information...\n");
+            moveInformationToStopTimes(db, "pace/trips.txt", "bikes_allowed", "bikes_allowed");
+            printf("Done!\n");
         }
         catch(SQLite::Exception& e){
             std::cerr << "SQLite exception: " << e.what() << std::endl;
@@ -97,8 +101,6 @@ void importCSVToDbSetHeaders(SQLite::Database &db, const std::string &csvFilePat
         if(i < headers.size() - 1){
             sql += ", ";
         }
-
-        
     }
     sql += ")";
     SQLite::Statement query(db, sql);
@@ -270,4 +272,19 @@ void findTransfers(SQLite::Database &db, double transfer_distance_meters){
             printf("Processed %d stops for transfers...\n", i);
         }
     }
+}
+
+void moveInformationToStopTimes(SQLite::Database &db, const std::string &csvFilePath, const std::string columnNameInDatabase, const std::string columnNameInCSV){
+    csv::CSVReader reader(csvFilePath);
+    SQLite::Transaction transaction(db);
+    SQLite::Statement updateQuery(db, "UPDATE stop_times SET " + columnNameInDatabase + " = ? WHERE trip_id = ?");
+    for(auto &row : reader){
+        std::string trip_id = row["trip_id"].get<std::string>();
+        std::string columnValue = row[columnNameInCSV].get<std::string>();
+        updateQuery.bind(1, columnValue);
+        updateQuery.bind(2, trip_id);
+        updateQuery.exec();
+        updateQuery.reset();
+    }
+    transaction.commit();
 }

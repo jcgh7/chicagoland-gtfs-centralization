@@ -31,5 +31,6 @@ void importCSVToDbSetHeaders(SQLite::Database &db, const std::string &csvFilePat
 void findTransfers(SQLite::Database &db, double transfer_distance_meters);
 bool cleanMetraFiles(const fs::path& directoryPath);
 bool cleanFile(const fs::path& filePath, bool& changed);
+void moveInformationToStopTimes(SQLite::Database &db, const std::string &csvFilePath, const std::string columnNameInDatabase, const std::string columnNameInCSV);
 
 #endif

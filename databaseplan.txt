@@ -19,9 +19,9 @@ trip_id,arrival_time,departure_time,stop_id,stop_sequence,pickup_type,drop_off_t
 - Remove geo_node_id and timepoint from Pace
 - Set drop_off_type to 0 for all CTA entries
 - Remove notice from Metra
-D Move Metra headsign information into stop_headsign (less efficient in terms of storage, but CTA has different headsigns on the same trip)
+T Move Metra headsign information into stop_headsign (less efficient in terms of storage, but CTA has different headsigns on the same trip)
 - center_boarding, south_boarding for Metra, blank for CTA and Pace
-D bikes_allowed should be imported from Metra, should be 1 for all CTA vehicles, and should be imported from trips for Pace
+T bikes_allowed should be imported from Metra, should be 1 for all CTA vehicles, and should be imported from trips for Pace
 - shape_dist_traveled for CTA, blank for Metra and Pace
 
 Table stops
@@ -31,7 +31,7 @@ stop_id,stop_name,stop_lat,stop_lon,stop_desc,zone_id,wheelchair_boarding,stop_u
 - Use zone_id for Metra, leave blank for CTA and Pace
 - Set wheelchair_boarding to 1 for every Pace stop, grab the actual values from CTA and Metra
 - Remove geo_node_id from Pace
-D Grab stop_url data from Metra, consider including CTA "L" stop URLs, leave blank for Pace
+DF Grab stop_url data from Metra, consider including CTA "L" stop URLs, leave blank for Pace
 - Grab location_type data from CTA, set all Metra location_type values to 1 (train station), set all Pace values to 0 (bus stop)
 - Include parent_station for CTA "L" stations, leave blank for rest
 
@@ -40,7 +40,7 @@ route_id,service_id,trip_id,shape_id,block_id,direction
 - block_id is blank for Metra, though it is contained in their data so consider importing it 
 - For direction, import direction from CTA and direction_text from Pace, import direction_id from Metra and convert 1 to "Inbound" and 0 to "Outbound"
 - Remove wheelchair_accessible (all vehicles on all services are accessible, the question is whether or not the stop is, and that value is included above in stops)
-D Move trip_headsign to stop_headsign in stop_times for Metra
+T Move trip_headsign to stop_headsign in stop_times for Metra
 - Remove schd_trip_id from CTA
 - Move bikes_allowed in Pace to stop_times
 
@@ -53,5 +53,4 @@ from_stop_id,to_stop_id,transfer_type,crow_fly_distance_meters
 
 
 TODOS:
-- Route table has route_short_name missing in some cases - make it a copy of route_id if it would otherwise be blank
 - CTA loop lines have direction 0
