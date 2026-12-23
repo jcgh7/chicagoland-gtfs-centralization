@@ -43,6 +43,8 @@ route_id,service_id,trip_id,shape_id,block_id,direction
 T Move trip_headsign to stop_headsign in stop_times for Metra
 - Remove schd_trip_id from CTA
 - Move bikes_allowed in Pace to stop_times
+- Also for direction, CTA loop lines will have inbound/outbound, corresponding to whether or not the headsign shows Loop
+- Also for direction, the CTA yellow line will have North and South based on if the headsign shows Skokie or Howard
 
 Table transfers
 from_stop_id,to_stop_id,transfer_type,crow_fly_distance_meters

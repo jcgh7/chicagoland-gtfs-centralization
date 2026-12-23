@@ -71,6 +71,8 @@ int main(){
             moveInformationToStopTimes(db, "metra/trips.txt", "stop_headsign", "trip_headsign");
             printf("Moving Pace bike information...\n");
             moveInformationToStopTimes(db, "pace/trips.txt", "bikes_allowed", "bikes_allowed");
+            printf("Fixing CTA direction information...\n");
+            fixCTADirection(db);
             printf("Done!\n");
         }
         catch(SQLite::Exception& e){
@@ -287,4 +289,36 @@ void moveInformationToStopTimes(SQLite::Database &db, const std::string &csvFile
         updateQuery.reset();
     }
     transaction.commit();
+}
+
+void fixCTADirection(SQLite::Database &db){
+    SQLite::Statement tripIdQuery(db, "SELECT trip_id FROM trips WHERE direction = 0");
+    SQLite::Statement headsignQuery(db, "SELECT stop_headsign FROM stop_times WHERE trip_id = ? AND stop_sequence = 1 LIMIT 1");
+    SQLite::Statement updateDirectionQuery(db, "UPDATE trips SET direction = ? WHERE trip_id = ?");
+    SQLite::Transaction transaction(db);
+    while(tripIdQuery.executeStep()){
+        std::string trip_id = tripIdQuery.getColumn("trip_id").getString();
+        headsignQuery.bind(1, trip_id);
+        if(headsignQuery.executeStep()){
+            std::string stop_headsign = headsignQuery.getColumn("stop_headsign").getString();
+            std::string direction;
+            if(stop_headsign.find("Loop") != std::string::npos){
+                direction = "Inbound";
+            }
+            else if(stop_headsign.find("Skokie") != std::string::npos){
+                direction = "North";
+            }
+            else if(stop_headsign.find("Howard") != std::string::npos){
+                direction = "South";
+            }
+            else{
+                direction = "Outbound";
+            }
+            updateDirectionQuery.bind(1, direction);
+            updateDirectionQuery.bind(2, trip_id);
+            updateDirectionQuery.exec();
+            updateDirectionQuery.reset();
+        }
+        headsignQuery.reset();
+    }
 }
