@@ -59,3 +59,6 @@ from_stop_id,to_stop_id,transfer_type,crow_fly_distance_meters
 - from_stop_id and to_stop_id generated based on proximity
 - transfer_type is always 0
 - crow_flies_distance calcluated based on distance formula
+
+Tables metra_fare_attributes and metra_fare_rules
+- contain the fare_attributes and fare_rules data from Metra's GTFS, this data is not provided by other agencies

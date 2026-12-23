@@ -75,6 +75,9 @@ int main(){
             printf("Finding transfers...\n");
             db.exec("INSERT INTO stop_spatial (id, min_lat, max_lat, min_lon, max_lon) SELECT _rowid_, stop_lat, stop_lat, stop_lon, stop_lon FROM stops");
             findTransfers(db, 200);
+            printf("Importing Metra fare information...\n");
+            importCSVToDbSetHeaders(db, "metra/fare_attributes.txt", "metra_fare_attributes", {"fare_id", "price", "currency_type", "payment_method", "transfers", "transfer_duration"});
+            importCSVToDbSetHeaders(db, "metra/fare_rules.txt", "metra_fare_rules", {"fare_id", "route_id", "origin_id", "destination_id", "contains_id"});
             printf("Moving Metra headsigns...\n");
             moveInformationToStopTimes(db, "metra/trips.txt", "stop_headsign", "trip_headsign");
             printf("Moving Pace bike information...\n");
