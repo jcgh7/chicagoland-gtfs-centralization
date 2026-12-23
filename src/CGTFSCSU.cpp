@@ -26,6 +26,8 @@ int main(){
             db.exec("CREATE TABLE IF NOT EXISTS stops (stop_id TEXT PRIMARY KEY, stop_name TEXT, stop_desc TEXT, stop_lat REAL, stop_lon REAL, zone_id TEXT, stop_url TEXT, location_type INTEGER, parent_station TEXT, wheelchair_boarding INTEGER)");
             db.exec("CREATE TABLE IF NOT EXISTS trips (route_id TEXT, agency_id TEXT, service_id TEXT, trip_id TEXT PRIMARY KEY, direction STRING, block_id TEXT, shape_id TEXT)");
             db.exec("CREATE TABLE IF NOT EXISTS transfers (from_stop_id TEXT, to_stop_id TEXT, transfer_type INTEGER, crow_fly_distance_meters REAL)");
+            db.exec("CREATE TABLE IF NOT EXISTS metra_fare_attributes (fare_id TEXT PRIMARY KEY, price REAL, currency_type TEXT, payment_method INTEGER, transfers INTEGER, transfer_duration INTEGER)");
+            db.exec("CREATE TABLE IF NOT EXISTS metra_fare_rules (fare_id TEXT, origin_id TEXT, destination_id TEXT)");
             printf("Tables initialized, creating spatial index...\n");
             db.exec("CREATE VIRTUAL TABLE IF NOT EXISTS stop_spatial USING rtree(id, min_lat, max_lat, min_lon, max_lon)");
             printf("Spatial index created, importing GTFS data...\n");
@@ -77,7 +79,7 @@ int main(){
             findTransfers(db, 200);
             printf("Importing Metra fare information...\n");
             importCSVToDbSetHeaders(db, "metra/fare_attributes.txt", "metra_fare_attributes", {"fare_id", "price", "currency_type", "payment_method", "transfers", "transfer_duration"});
-            importCSVToDbSetHeaders(db, "metra/fare_rules.txt", "metra_fare_rules", {"fare_id", "route_id", "origin_id", "destination_id", "contains_id"});
+            importCSVToDbSetHeaders(db, "metra/fare_rules.txt", "metra_fare_rules", {"fare_id", "origin_id", "destination_id"});
             printf("Moving Metra headsigns...\n");
             moveInformationToStopTimes(db, "metra/trips.txt", "stop_headsign", "trip_headsign");
             printf("Moving Pace bike information...\n");

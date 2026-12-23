@@ -62,3 +62,4 @@ from_stop_id,to_stop_id,transfer_type,crow_fly_distance_meters
 
 Tables metra_fare_attributes and metra_fare_rules
 - contain the fare_attributes and fare_rules data from Metra's GTFS, this data is not provided by other agencies
+- remove route_id and contains_id from fare_rules, unused
