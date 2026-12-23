@@ -1,6 +1,7 @@
 #include "CGTFSCSU.h"
 
 int main(){
+    printf("Welcome to the Chicagoland GTFS Centralization and Standardization Utility (CGTFSCSU)!\n");
     printf("CGTFSCSU starting...\n");
     fs::path ctaGTFSPath = "cta";
     fs::path metraGTFSPath = "metra";
@@ -231,8 +232,6 @@ void findTransfers(SQLite::Database &db, double transfer_distance_meters){
 
     SQLite::Statement getStops(db, "SELECT rowid, * FROM stops");
 
-    int i = 0;
-
     while(getStops.executeStep()){
         std::string stop_id = getStops.getColumn("stop_id").getString();
         double stop_lat = getStops.getColumn("stop_lat").getDouble();
@@ -270,10 +269,6 @@ void findTransfers(SQLite::Database &db, double transfer_distance_meters){
             }
         }
         query.reset();
-        i++;
-        if(i % 100 == 0){
-            printf("Processed %d stops for transfers...\n", i);
-        }
     }
 }
 
