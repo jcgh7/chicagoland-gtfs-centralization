@@ -319,3 +319,8 @@ void fixCTADirection(SQLite::Database &db){
     }
     transaction.commit();
 }
+
+void fixMetraWheelchairBoarding(SQLite::Database &db){
+    SQLite::Statement query(db, "UPDATE stops SET wheelchair_boarding = 2 WHERE stop_url LIKE '%metra%' AND wheelchair_boarding = 0");
+    query.exec();
+}
