@@ -35,7 +35,7 @@ stop_id,stop_name,stop_lat,stop_lon,stop_desc,zone_id,wheelchair_boarding,stop_u
 D Grab stop_url data from Metra, consider including CTA "L" stop URLs, leave blank for Pace
 - Grab location_type data from CTA, set all Metra location_type values to 1 (train station), set all Pace values to 0 (bus stop)
 - Include parent_station for CTA "L" stations, leave blank for rest
-T make wheelchair_boarding a 2 where it is a 0 in Metra stops to properly conform with the standard
+- make wheelchair_boarding a 2 where it is a 0 in Metra stops to properly conform with the standard
 
 Table trips
 route_id,service_id,trip_id,shape_id,block_id,direction

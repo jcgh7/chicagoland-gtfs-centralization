@@ -34,5 +34,6 @@ bool cleanFile(const fs::path& filePath, bool& changed);
 void moveInformationToStopTimes(SQLite::Database &db, const std::string &csvFilePath, const std::string columnNameInDatabase, const std::string columnNameInCSV);
 void fixCTADirection(SQLite::Database &db);
 void fixMetraWheelchairBoarding(SQLite::Database &db);
+void fixMissingRouteShortNames(SQLite::Database &db);
 
 #endif
