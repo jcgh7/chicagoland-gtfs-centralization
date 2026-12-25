@@ -56,9 +56,10 @@
     <p>
       This project brings the three agencies' GTFS files together and maps agency-specific
       columns and values into a shared database layout. It fills selected gaps, centralizes similar fields, omits fields
-      that are not part of the shared layout, and derives nearby-stop transfers. It maintains
-      GTFS specification compliance for table names and fields for the majority of table and
-      field names; exceptions include <code>direction</code> instead of <code>direction_id</code>, <code>center_boarding</code> and <code>south_boarding</code> (Metra-specific), and <code>crow_fly_distance_meters</code> (derived).
+      that are not part of the shared layout, and derives nearby-stop transfers. 
+      The database is GTFS-based, following the specification's table and field names in most cases. However, it is not 
+      a strictly compliant GTFS feed: some fields are added, renamed, or moved between tables, 
+      and <code>route_id</code> is unique only in combination with <code>agency_id</code>. 
     </p>
     <nav aria-label="Contents">
       <strong>On this page</strong>
@@ -133,6 +134,7 @@
         <li>Fill in blank <code>stop_headsign</code> values with <code>trip_headsign</code> for Metra entries, these fields are left blank for Pace (not provided)</li>
         <li>Retain <code>center_boarding</code> and <code>south_boarding</code> fields from Metra, these fields are blank for CTA and Pace (Metra-specific)</li>
         <li>Retain <code>bikes_allowed</code> from Metra, import Pace values from trip data, and set CTA values to <code>1</code> (allowed) except on "L" trips on weekdays between 7-9am and 4-6pm, where it is set to <code>2</code> (not allowed)</li>
+        <li>Note that the <code>bikes_allowed</code> field for CTA "L" trips in <code>stop_times</code> does not account for service exceptions outlined in the <code>calendar_dates</code> table, since <code>stop_times</code> does not contain date information; CTA typically allows bikes at all times on holidays, so any application utilizing bike information should check service exceptions</li>
         <li>Retain <code>shape_dist_traveled</code> from CTA, left blank for Metra and Pace (not provided)</li>
       </ul>
 
