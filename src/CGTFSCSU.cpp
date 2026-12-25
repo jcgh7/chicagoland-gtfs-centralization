@@ -94,6 +94,8 @@ int main(){
             addCTAStopURLs(db);
             printf("Adding Metra phone number...\n");
             addMetraPhoneNumber(db);
+            printf("Updating CTA bike information...\n");
+            updateCTABikeInfo(db);
             printf("Done!\n");
         }
         catch(SQLite::Exception& e){
