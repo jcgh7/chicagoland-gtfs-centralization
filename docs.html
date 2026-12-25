@@ -131,7 +131,7 @@
         <li>Remove Metra-only <code>notice</code> field</li>
         <li>Fill in blank <code>stop_headsign</code> values with <code>trip_headsign</code> for Metra entries, these fields are left blank for Pace (not provided)</li>
         <li>Retain <code>center_boarding</code> and <code>south_boarding</code> fields from Metra, these fields are blank for CTA and Pace (Metra-specific)</li>
-        <li>Retain <code>bikes_allowed</code> from Metra, set to <code>1</code> for CTA (allowed), and import Pace values from trip data</li>
+        <li>Retain <code>bikes_allowed</code> from Metra, import Pace values from trip data, and set CTA values to <code>1</code> (allowed) except on "L" trips on weekdays between 7-9am and 4-6pm, where it is set to <code>2</code> (not allowed)</li>
         <li>Retain <code>shape_dist_traveled</code> from CTA, left blank for Metra and Pace (not provided)</li>
       </ul>
 
@@ -141,10 +141,10 @@
         <li>Retain <code>stop_desc</code> from CTA, left blank for Metra and Pace (not provided)</li>
         <li>Remove <code>stop_code</code> (did not provide any additional information)</li>
         <li>Retain <code>zone_id</code> from Metra, left blank for CTA and Pace (not provided)</li>
-        <li>Set <code>wheelchair_boarding</code> to <code>1</code> (accessible) for all Pace stops, retain CTA and Metra values, except change Metra values of <code>0</code> (unknown) to <code>2</code> (not accessible) (the Metra dataset improperly categorizes these stops)</li>
+        <li>Set Pace <code>wheelchair_boarding</code> to <code>0</code> (unknown), retain CTA and Metra <code>wheelchair_boarding</code> values, except change Metra values of <code>0</code> (unknown) to <code>2</code> (not accessible) (the Metra dataset improperly categorizes these stops)</li>
         <li>Remove Pace-only <code>geo_node_id</code> field</li>
         <li>Retain <code>stop_url</code> from Metra, add CTA "L" stop URLs, leave Pace stop URLs blank (don't exist)</li>
-        <li>Retain <code>location_type</code> from CTA, set all Metra stops to <code>1</code> (train station) and set all Pace stops to <code>0</code> (bus stop)</li>
+        <li>Retain <code>location_type</code> from CTA, set all Metra and Pace stops to <code>0</code> (stop, no parent stations exist)</li>
         <li>Retain <code>parent_station</code> from CTA, left blank for Metra and Pace (not provided)</li>
       </ul>
 

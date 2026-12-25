@@ -14,7 +14,7 @@ std::map<std::string, std::string> defaultValues = {
     {"bikes_allowed", "1"},
     {"stop_desc", ""},
     {"zone_id", ""},
-    {"wheelchair_boarding", "1"},
+    {"wheelchair_boarding", "0"},
     {"stop_url", ""},
     {"parent_station", ""},
     {"agency_email", ""}
@@ -38,5 +38,6 @@ void fixMetraWheelchairBoarding(SQLite::Database &db);
 void fixMissingRouteShortNames(SQLite::Database &db);
 void addCTAStopURLs(SQLite::Database &db);
 void addMetraPhoneNumber(SQLite::Database &db);
+void updateCTABikeInfo(SQLite::Database &db);
 
 #endif

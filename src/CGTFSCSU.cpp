@@ -133,11 +133,7 @@ void importCSVToDbSetHeaders(SQLite::Database &db, const std::string &csvFilePat
     for(auto &row : reader){
         for(size_t i = 0; i < headers.size(); i++){
             if(headers[i] == "location_type"){
-                if(csvFilePath.find("metra") != std::string::npos){
-                    query.bind(i + 1, 1);
-                    continue;
-                }
-                if(csvFilePath.find("pace") != std::string::npos){
+                if(csvFilePath.find("metra") != std::string::npos || csvFilePath.find("pace") != std::string::npos){
                     query.bind(i + 1, 0);
                     continue;
                 }
@@ -360,7 +356,7 @@ void fixMissingRouteShortNames(SQLite::Database &db){
     query.exec();
 }
 
-void addCTAStopURLs(SQLite::Database &db){
+void addCTAStopURLs(SQLite::Database &db){ // TODO this will get broken by location_type being correct
     SQLite::Statement query(db, "UPDATE stops SET stop_url = ? WHERE stop_id = ?");
     SQLite::Transaction transaction(db);
     SQLite::Statement getStops(db, "SELECT * FROM stops WHERE NOT location_type = 0");
@@ -375,7 +371,7 @@ void addCTAStopURLs(SQLite::Database &db){
         if(getParentStationName.executeStep()){
             std::string parent_station_name = getParentStationName.getColumn("stop_name").getString();
             if(CTAStopURLs.find(parent_station_name) == CTAStopURLs.end()){
-                break; 
+                break; // this works because CTA stops are first in the database
             }
             std::string stop_url = CTAStopURLs.at(parent_station_name);
             query.bind(1, stop_url);
@@ -392,5 +388,10 @@ void addMetraPhoneNumber(SQLite::Database &db){
     SQLite::Statement query(db, "UPDATE agency SET agency_phone = ? WHERE agency_id = ?");
     query.bind(1, "312-MY-METRA");
     query.bind(2, "Metra");
+    query.exec();
+}
+
+void updateCTABikeInfo(SQLite::Database &db){
+    SQLite::Statement query(db, "UPDATE stop_times SET bikes_allowed = 2 WHERE trip_id IN (SELECT trip_id FROM trips WHERE service_id IN (SELECT service_id FROM calendar WHERE saturday = 0 AND sunday = 0) AND route_id IN ('Red', 'Org', 'Y', 'G', 'Blue', 'P', 'Pink', 'Brn')) AND (arrival_time BETWEEN '07:00:00' AND '09:00:00' OR arrival_time BETWEEN '16:00:00' AND '18:00:00');");
     query.exec();
 }
